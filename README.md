@@ -1,194 +1,182 @@
-# Maternal Disease Risk Prediction API
+# Maternal Health Risk Prediction API
 
-A machine learning-powered REST API for predicting maternal health risk levels using patient health indicators. Built with Python, Scikit-learn, and FastAPI, the project provides a structured backend for loading a trained model and generating predictions.
+A small machine-learning application that serves a **Random Forest classifier** for three maternal-health risk categories through a FastAPI API and a static browser interface.
 
-## Project Overview
+The application accepts six health indicators, validates their ranges and blood-pressure ordering, and returns a predicted category with class probability scores.
 
-Maternal health risk assessment is an important part of identifying potential complications during pregnancy.
-
-This project uses a machine learning classification model trained on maternal health data to predict risk categories based on patient health parameters.
-
-The API exposes prediction endpoints through FastAPI and uses Pydantic schemas for request validation.
+> **Medical-use disclaimer:** This is an educational machine-learning demonstration, not a clinically validated medical device. Predictions are not diagnoses and must not guide treatment, medication, or emergency-care decisions. Maternal health assessment requires qualified healthcare professionals and appropriate clinical protocols.
 
 ## Features
 
-- Machine learning-based maternal health risk classification.
-- Trained model persistence using Pickle.
-- FastAPI backend for RESTful predictions.
-- Pydantic-based input validation.
-- Separate training, prediction, and model-loading modules.
-- Model evaluation metrics stored in JSON format.
-- Interactive API documentation through Swagger UI.
+- Random Forest model loading and inference through a dedicated predictor module.
+- FastAPI endpoint with Pydantic request validation.
+- Validation for plausible input ranges and systolic/diastolic pressure ordering.
+- Three output categories: low risk, mid risk, and high risk.
+- Class probability scores returned with the prediction.
+- Browser interface served by the FastAPI application.
+- Interactive API documentation through Swagger UI and ReDoc.
+- Separate training, data-loading, model-loading, and prediction modules.
 
-## Tech Stack
+## Input variables
 
-| Component | Technology |
+The API expects the following fields. Units are important; values entered in a different unit system will produce invalid or misleading results.
+
+| Field | Meaning | Expected unit / example |
+|---|---|---|
+| `Age` | Patient age | Years; `28` |
+| `SystolicBP` | Systolic blood pressure | mmHg; `120` |
+| `DiastolicBP` | Diastolic blood pressure | mmHg; `80` |
+| `BS` | Blood glucose concentration | mmol/L; `5.5` |
+| `BodyTemp` | Body temperature | Fahrenheit; `98.6` |
+| `HeartRate` | Resting heart rate | Beats per minute; `72` |
+
+The target labels are `low risk`, `mid risk`, and `high risk`. The categories reflect the training dataset's labels and should not be equated with a clinical risk score.
+
+## Technology stack
+
+| Layer | Technology |
 |---|---|
 | Language | Python |
-| API Framework | FastAPI |
-| ML Framework | Scikit-learn |
-| Data Processing | Pandas, NumPy |
-| Model Serialization | Pickle |
-| Data Validation | Pydantic |
-| ASGI Server | Uvicorn |
+| API | FastAPI, Uvicorn |
+| Model | Scikit-learn Random Forest |
+| Data processing | Pandas, NumPy |
+| Validation | Pydantic |
+| Model persistence | Pickle |
+| Frontend | HTML, CSS, JavaScript served by FastAPI |
+| Testing | Pytest (see repository tests) |
 
-## Project Structure
+## Project structure
 
 ```text
-maternal_disease/
-│
+maternal_disease_risk/
 ├── backend/
 │   ├── load_model.py
 │   ├── main.py
 │   ├── predictor.py
 │   └── schemas.py
-│
 ├── data/
 │   ├── download_data.py
 │   └── maternal_risk.csv
-│
+├── frontend/
 ├── models/
 │   ├── metrics.json
 │   └── model.pkl
-│
 ├── training/
 │   ├── load_data.py
 │   └── train.py
-│
 ├── tests/
-│
-├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## Dataset
-
-The project uses a maternal health risk dataset containing clinical indicators associated with pregnancy.
-
-The dataset includes the following features:
-
-| Feature | Description |
-|---|---|
-| Age | Age of the patient |
-| SystolicBP | Systolic blood pressure |
-| DiastolicBP | Diastolic blood pressure |
-| BS | Blood sugar level |
-| BodyTemp | Body temperature |
-| HeartRate | Heart rate |
-
-**Target variable:** RiskLevel
-
-The classification target contains three categories:
-
-- Low Risk
-- Mid Risk
-- High Risk
-
-## Installation
+## Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/didar-ali-deed/maternal_disease_risk
-cd maternal_disease
+git clone https://github.com/didar-ali-deed/maternal_disease_risk.git
+cd maternal_disease_risk
 ```
 
 ### 2. Create a virtual environment
 
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
+Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-On Linux/macOS:
+macOS / Linux:
 
 ```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-## Model Training
+### 4. Obtain the dataset and train the model (optional)
 
-To train the machine learning model, execute:
+The repository includes a data download helper and a training workflow:
 
 ```bash
+python data/download_data.py
 python -m training.train
 ```
 
-The trained model and evaluation metrics are stored in the `models/` directory.
+Training writes the model and evaluation metrics under `models/`. If a compatible trained model is already included, training is not required to start the API. Only load model files from trusted sources: Python pickle files can execute code when deserialized.
 
-## Running the API
+## Run the application
 
-Start the FastAPI application from the project root:
+Start the API from the repository root:
 
 ```bash
-uvicorn backend.main:app --reload
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The API will be available at:
+Open:
 
-```text
-http://127.0.0.1:8000
+- Browser application: [http://127.0.0.1:8000/app](http://127.0.0.1:8000/app)
+- API root: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- ReDoc: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+- Health check: [http://127.0.0.1:8000/health](http://127.0.0.1.1:8000/health)
+
+## API example
+
+Send a JSON request to `POST /predict`:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Age": 28,
+    "SystolicBP": 120,
+    "DiastolicBP": 80,
+    "BS": 5.5,
+    "BodyTemp": 98.6,
+    "HeartRate": 72
+  }'
 ```
 
-### API Documentation
+The response schema contains:
 
-FastAPI automatically generates interactive API documentation.
-
-- **Swagger UI:** http://127.0.0.1:8000/docs
-- **ReDoc:** http://127.0.0.1:8000/redoc
-
-## Prediction Workflow
-
-1. Patient health parameters are submitted through an API request.
-2. Pydantic validates the incoming data.
-3. The prediction module processes the input.
-4. The trained machine learning model generates a risk classification.
-5. The API returns the prediction as a JSON response.
-
-## Model Evaluation
-
-Evaluation metrics are maintained in:
-
-```text
-models/metrics.json
+```json
+{
+  "risk_level": "high risk",
+  "probabilities": {
+    "high risk": 0.85,
+    "low risk": 0.03,
+    "mid risk": 0.12
+  }
+}
 ```
 
-The model's performance should be assessed using appropriate classification metrics, including:
+The values above illustrate the response shape only; they are not a prediction for the sample input.
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion Matrix
+## Model evaluation
 
-Refer to the evaluation metrics generated during model training for actual performance results.
+Training metrics are written to `models/metrics.json`. Review the actual file and training code for the current run's results. Accuracy alone is insufficient for assessing a clinical screening model; class-specific recall, precision, confusion matrix, calibration, subgroup performance, and external validation would be needed for a meaningful evaluation.
 
-## Disclaimer
+## Responsible use and limitations
 
-This project is intended for educational and research purposes only.
-
-It is not a clinically validated diagnostic system and must not be used as a substitute for professional medical advice, diagnosis, or treatment. Maternal health decisions should always involve qualified healthcare professionals.
+- The training dataset may not represent the clinical populations, care settings, or measurement protocols where the application is used.
+- The model learns associations in its training data; it does not establish causality or provide an individualized medical assessment.
+- The probability scores are model outputs and should not be assumed to be calibrated clinical probabilities.
+- No external clinical validation or regulatory certification is claimed.
+- Do not submit identifiable patient information to an untrusted deployment.
+- Do not use this software to make or delay clinical decisions.
 
 ## Author
 
-**Didar Ali**
+**Didar Ali** · [GitHub](https://github.com/didar-ali-deed) · [Portfolio](https://didar-ali.vercel.app) · [LinkedIn](https://www.linkedin.com/in/didar-ali-deed/)
 
-- GitHub: https://github.com/didar-ali-deed
-- Portfolio: https://didar-ali.vercel.app
-- LinkedIn: https://linkedin.com/in/didar-ali-deed
+## License
 
----
-
-*Developed as a machine learning project focused on maternal health risk prediction.*
+See the repository's `LICENSE` file for the applicable terms.
