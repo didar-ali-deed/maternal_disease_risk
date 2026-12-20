@@ -43,7 +43,7 @@ The target labels are `low risk`, `mid risk`, and `high risk`. The categories re
 | Validation | Pydantic |
 | Model persistence | Pickle |
 | Frontend | HTML, CSS, JavaScript served by FastAPI |
-| Testing | Pytest (see repository tests) |
+
 
 ## Project structure
 
@@ -103,14 +103,14 @@ python -m pip install -r requirements.txt
 
 ### 4. Obtain the dataset and train the model (optional)
 
-The repository includes a data download helper and a training workflow:
+The raw CSV is not committed. The repository includes a data download helper and a training workflow. The downloader requires internet access and writes the fetched UCI dataset to `data/maternal_risk.csv`:
 
 ```bash
 python data/download_data.py
 python -m training.train
 ```
 
-Training writes the model and evaluation metrics under `models/`. If a compatible trained model is already included, training is not required to start the API. Only load model files from trusted sources: Python pickle files can execute code when deserialized.
+Training writes the model and evaluation metrics under `models/`. The downloader dependency `ucimlrepo` is included in `requirements.txt`. If a compatible trained model is already included, training is not required to start the API. Only load model files from trusted sources: Python pickle files can execute code when deserialized.
 
 ## Run the application
 
